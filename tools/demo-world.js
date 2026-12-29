@@ -41,6 +41,7 @@ const guild = (id, name, colour, channels, mine = false) => ({
   },
 });
 
+const CROWD = '200000000000000020', DOUGH = '300000000000000012';
 const G = '200000000000000010', GENERAL = '300000000000000002', VOICE = '300000000000000006';
 const GUILDS = [
   guild(G, 'Lighthouse', 'cc2f3d', [
@@ -48,7 +49,8 @@ const GUILDS = [
     channel('300000000000000003', 0, 'photos', 1, '300000000000000001'), channel('300000000000000004', 0, 'plans', 2, '300000000000000001'),
     channel('300000000000000005', 4, 'Calls', 1), channel(VOICE, 2, 'Lamp room', 0, '300000000000000005'), channel('300000000000000007', 2, 'Quiet', 1, '300000000000000005'),
   ], true),
-  guild('200000000000000020', 'Night Bakery', 'e08a3c', [channel('300000000000000012', 0, 'dough', 0)]),
+  // A crowded one: more of everything than fits in a window.
+  guild(CROWD, 'Night Bakery', 'e08a3c', [channel(DOUGH, 0, 'dough', 0), ...Array.from({ length: 40 }, (_, i) => channel(`3000000000000001${String(i).padStart(2, '0')}`, 0, `oven-${i + 1}`, i + 1))]),
   guild('200000000000000030', 'Synth Garden', '7d5fff', [channel('300000000000000022', 0, 'patches', 0)]),
 ];
 const DM = '400000000000000001';
@@ -68,6 +70,9 @@ const MESSAGES = [
   message(ME, "Already on my way, I'll be there in ten", 9, { reactions: [reaction('❤️', 3)] }),
   message(LUNA, 'Perfect. See you upstairs', 4),
 ];
+
+const BAKERS = Array.from({ length: 60 }, (_, i) => person(`1000000000000001${String(i).padStart(2, '0')}`, `baker${i + 1}`, `Baker ${i + 1}`, ['cc2f3d', '7d5fff', '2f9e76', 'e08a3c', '3c8fe0'][i % 5]));
+const ORDERS = Array.from({ length: 50 }, (_, i) => message(BAKERS[i % 7], i % 3 ? `Tray ${i + 1} is out of the oven` : `Tray ${i + 1}:\n> 12 rolls\n> 8 loaves\nCount them twice, the morning van leaves early`, 400 - i * 8, { channel_id: DOUGH }));
 
 const member = (user, roles = []) => ({ user, user_id: user.id, roles, nick: null, avatar: null, banner: null, bio: '', joined_at: iso(now - 80 * 24 * 60 * MIN), premium_since: null, pending: false, deaf: false, mute: false, flags: 0, communication_disabled_until: null });
 const presence = (user, status, activities = []) => ({ user: { id: user.id }, status, client_status: { desktop: status }, activities, processed_at_timestamp: now });
@@ -93,12 +98,12 @@ function start() {
 }
 
 function members() {
-  const here = [ME, LUNA, BRUNO, GIADA], away = [TEO, MARTA];
-  return [['GUILD_MEMBER_LIST_UPDATE', {
-    guild_id: G, id: 'everyone', member_count: 6, online_count: 4, groups: [{ id: 'online', count: 4 }, { id: 'offline', count: 2 }],
-    ops: [{ op: 'SYNC', range: [0, 99], items: [{ group: { id: 'online', count: 4 } }, ...here.map(p => ({ member: { ...member(p), presence: presence(p, p === BRUNO ? 'idle' : 'online') } })),
-      { group: { id: 'offline', count: 2 } }, ...away.map(p => ({ member: { ...member(p), presence: presence(p, 'offline') } }))] }],
-  }]];
+  const list = (id, here, away) => ['GUILD_MEMBER_LIST_UPDATE', {
+    guild_id: id, id: 'everyone', member_count: here.length + away.length, online_count: here.length, groups: [{ id: 'online', count: here.length }, { id: 'offline', count: away.length }],
+    ops: [{ op: 'SYNC', range: [0, 99], items: [{ group: { id: 'online', count: here.length } }, ...here.map(p => ({ member: { ...member(p), presence: presence(p, p === BRUNO ? 'idle' : 'online') } })),
+      { group: { id: 'offline', count: away.length } }, ...away.map(p => ({ member: { ...member(p), presence: presence(p, 'offline') } }))] }],
+  }];
+  return [list(G, [ME, LUNA, BRUNO, GIADA], [TEO, MARTA]), list(CROWD, [ME, ...BAKERS.slice(0, 40)], BAKERS.slice(40))];
 }
 
 const voice = ({ guild_id, channel_id, self_mute, self_deaf }) => [['VOICE_STATE_UPDATE', {
@@ -112,7 +117,7 @@ let kept = Buffer.alloc(0);
 
 function answer(method, path, sent) {
   let m;
-  if (method === 'GET' && (m = /^\/channels\/(\d+)\/messages$/.exec(path))) return [m[1] === GENERAL ? [...MESSAGES].reverse() : [], 200];
+  if (method === 'GET' && (m = /^\/channels\/(\d+)\/messages$/.exec(path))) return [m[1] === GENERAL ? [...MESSAGES].reverse() : m[1] === DOUGH ? [...ORDERS].reverse() : [], 200];
   if (method === 'POST' && (m = /^\/channels\/(\d+)\/messages$/.exec(path))) {
     const said = { ...message(ME, sent.content, 0), id: at(Date.now()), timestamp: iso(Date.now()), channel_id: m[1], nonce: sent.nonce };
     return [said, 200, [['MESSAGE_CREATE', { ...said, guild_id: G, member: member(ME) }]]];

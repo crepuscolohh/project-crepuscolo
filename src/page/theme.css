@@ -16,7 +16,7 @@
   width: calc(100% - 8px);
   height: calc(100% - 8px);
   border-radius: 12px;
-  overflow: clip;
+  /* (Its overflow stays Discord's. With "clip" it grew as tall as all its members.) */
 }
 .theme-dark [class^="sidebarList_"],
 .theme-dark [class^="page_"] [class^="chat_"] {

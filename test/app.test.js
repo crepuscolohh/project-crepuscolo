@@ -97,4 +97,6 @@ test('the theme dyes whole scales and stays off light and high-contrast themes',
   assert.match(css, /--brand-500-hsl:355 62% 49%/);
   assert.match(css, /:not\(\.high-contrast-mode\)/);
   assert.doesNotMatch(css, /NaN|undefined|theme-light/);
+  // A page that clips instead of scrolling grows past the window, and takes the message box with it.
+  assert.doesNotMatch(css, /overflow:/);
 });

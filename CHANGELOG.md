@@ -12,4 +12,4 @@ The first version: Discord's own app in a window of Crepuscolo's, for Linux and 
 - Soundboard sounds can go out with your microphone, so people who turned their soundboard down hear them too.
 - Focus mode (F9), a tray icon, a screen picker, starting with the computer.
 
-It was tried on a made-up server, not yet with a real account or in a real call.
+It was tried mostly on made-up servers, and little so far with a real account. Sounds in your voice haven't been tried in a real call.
