@@ -1,0 +1,43 @@
+/* What the dyed scales of ../theme.js don't cover: one wine-red frame around one
+   rounded page, and red only on where you are. */
+
+:is(.theme-dark, .theme-darker, .theme-midnight):not(.high-contrast-mode) {
+  --background-base-lowest: #2b0e13 !important;
+  --app-frame-border: transparent !important;
+  --text-link: #ff8d85 !important;
+  --text-brand: #ff8d85 !important;
+  --icon-link: #ff8d85 !important;
+  --mention-foreground: #ffc2bd !important;
+  --border-focus: #ff7a6b !important;
+}
+
+/* The page. */
+.theme-dark :is([class^="base_"], [class*=" base_"]) > [class^="content_"] > [class^="page_"] {
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  border-radius: 12px;
+  overflow: clip;
+}
+.theme-dark [class^="sidebarList_"],
+.theme-dark [class^="page_"] [class^="chat_"] {
+  border-color: transparent;
+}
+
+.theme-dark [class^="panels_"] {
+  background: #3a161c;
+}
+
+/* Where you are. */
+.theme-dark [class^="sidebarList_"] [class*="selected_"] a[class*="link_"],
+.theme-dark [class^="sidebarList_"] [class*="interactiveSelected_"] {
+  background: rgb(204 47 61 / .42);
+}
+
+/* Signing in: dusk instead of Discord's blue picture. */
+.theme-dark [class^="characterBackground_"] {
+  background: radial-gradient(120% 90% at 50% 112%, #b8323a 0%, #6d1822 34%, #2b0e13 70%);
+}
+
+.theme-dark [class^="characterBackground_"] > img[class^="artwork_"] {
+  display: none;
+}

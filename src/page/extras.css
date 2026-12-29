@@ -1,0 +1,8 @@
+/* What Crepuscolo adds to the page, with or without its colours. */
+
+.crepuscolo-clock { margin-inline-start: 6px; font-variant-numeric: tabular-nums; opacity: .75; }
+
+/* Focus mode: only the chat. */
+[data-crepuscolo-focus] [class^="sidebar_"]:has(> [class*="guilds_"]),
+[data-crepuscolo-focus] [class^="membersWrap_"] { display: none; }
+[data-crepuscolo-focus] .theme-dark [class^="content_"] > [class^="page_"] { width: calc(100% - 16px); margin-inline-start: 8px; }

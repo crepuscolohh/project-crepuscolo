@@ -1,0 +1,108 @@
+# Tests and packs Crepuscolo Desktop for Linux and Windows on GitHub's machines.
+# Every run keeps the packages under its "Artifacts"; release.yml publishes them.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["*.md", "docs/**"]
+  pull_request:
+    paths-ignore: ["*.md", "docs/**"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, name: linux-x64 }
+          - { os: windows-2025, name: windows-x64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: npm test
+
+      - name: Get Electron
+        run: |
+          npm ci --no-audit --no-fund
+          npx install-electron
+
+      - name: Get what makes the Windows installer
+        if: runner.os == 'Windows'
+        run: |
+          choco install nsis --no-progress -y
+          echo 'C:\Program Files (x86)\NSIS' >> "$GITHUB_PATH"
+
+      - run: npm run pack
+
+      - name: Install the .deb, start it, remove it
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ./dist/*.deb xvfb desktop-file-utils
+          desktop-file-validate /usr/share/applications/crepuscolo-desktop.desktop
+          code=0
+          xvfb-run -a timeout 20 crepuscolo-desktop || code=$?
+          # 124: still open when the time was up.
+          [ "$code" = 124 ] || { echo "::error::It ended by itself (exit code $code)"; exit 1; }
+          sudo apt-get remove -y -q crepuscolo-desktop
+          [ ! -e /opt/crepuscolo-desktop ]
+
+      - name: Install the archive for one user, start it, remove it
+        if: runner.os == 'Linux'
+        run: |
+          mkdir loose && tar -C loose --strip-components=1 -xzf dist/*.tar.gz
+          # Ubuntu lets only installed packages make a sandbox: the script has to say so.
+          if loose/install.sh; then echo "::error::install.sh should have refused"; exit 1; fi
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          loose/install.sh
+          desktop-file-validate ~/.local/share/applications/crepuscolo-desktop.desktop
+          code=0
+          xvfb-run -a timeout 20 ~/.local/bin/crepuscolo-desktop || code=$?
+          [ "$code" = 124 ] || { echo "::error::It ended by itself (exit code $code)"; exit 1; }
+          loose/install.sh --uninstall
+          [ ! -e ~/.local/share/crepuscolo-desktop ] && [ ! -e ~/.local/bin/crepuscolo-desktop ]
+
+      - name: Install the Windows version silently, start it, remove it
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-Item dist\CrepuscoloDesktopSetup-*.exe
+          $dir = "$env:LOCALAPPDATA\Programs\Crepuscolo Desktop"
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CrepuscoloDesktop'
+          $p = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "The silent install failed (exit code $($p.ExitCode))" }
+          if (-not (Test-Path $key)) { throw 'Installed apps has no entry' }
+          $app = Start-Process "$dir\Crepuscolo Desktop.exe" -PassThru
+          if ($app.WaitForExit(15000)) { throw "It ended by itself (exit code $($app.ExitCode))" }
+          'It runs'
+          taskkill /PID $app.Id /T /F
+          Start-Sleep 2
+          Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait
+          # (It hands over to a copy of itself in %TEMP%, which finishes a moment later.)
+          for ($i = 0; $i -lt 60 -and ((Test-Path $dir) -or (Test-Path $key)); $i++) { Start-Sleep -Milliseconds 500 }
+          if ((Test-Path $dir) -or (Test-Path $key)) { throw 'The silent uninstall left something behind' }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: crepuscolo-desktop-${{ matrix.name }}
+          path: |
+            dist/crepuscolo-desktop*.deb*
+            dist/crepuscolo-desktop*.tar.gz*
+            dist/CrepuscoloDesktopSetup-*
+          if-no-files-found: error

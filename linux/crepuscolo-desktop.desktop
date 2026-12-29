@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Crepuscolo Desktop
+GenericName=Discord Client
+Comment=Discord's own app in a window of Crepuscolo's
+Comment[it]=Il vero Discord in una finestra di Crepuscolo
+Exec=/opt/crepuscolo-desktop/crepuscolo-desktop %U
+Icon=crepuscolo-desktop
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+StartupWMClass=crepuscolo-desktop
+Keywords=discord;chat;voice;crepuscolo;
