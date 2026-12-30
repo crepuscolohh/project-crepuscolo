@@ -63,6 +63,8 @@
     react: v => fn(v, 'createElement') && fn(v, 'useState') && fn(v, 'Fragment') === false && 'version' in v,
     account: v => fn(v, 'updateAsync') && String(v.ProtoClass?.typeName).endsWith('.PreloadedUserSettings'),
     confirm: has('confirmDelete', 'confirmPin'),
+    notices: has('requestPermission', 'showNotification', 'playNotificationSound'),
+    guildSettings: has('updateGuildNotificationSettings', 'updateChannelOverrideSettings'),
   };
   // Functions that stand alone, told by what is written in them.
   const LOOSE = {
@@ -74,6 +76,9 @@
     openLink: ['sanitizeUrl', 'shouldConfirm', 'trusted'],
     shareScreen: ['isPlatformEmbedded', 'getDesktopSource(', 'soundshareEnabled:!0'],
     streamAllowed: ['canStreamWithSettings', 'guildPremiumTier', 'resolution'],
+    putReaction: ['userHasReactedWithEmoji', '"MESSAGE_REACTION_ADD"'],
+    takeReaction: ['"MESSAGE_REACTION_REMOVE"', 'useTypeEndpoint'],
+    setStatus: ['nextStatus', 'statusExpiresAtMs', 'updateAsync("status"'],
   };
   const stores = {};
   const app = { stores, all: {}, jsx: [], hubs: new Set() };
@@ -255,8 +260,16 @@
   share.insert = text => share.composer('INSERT_TEXT', { plainText: text, rawText: text, addSpace: false });
 
   // Everything the page needs to be told about how it looks.
-  const sheets = new Map();
-  share.style = (key, css) => {
+  const sheets = new Map(), written = new Map();
+  /** The colour Crepuscolo wears (AccentColour), for a sheet of ours. */
+  share.dye = css => share.dyed(css, share.TURNS[settings && share.plugin('AccentColour')?.colour]);
+  /** A sheet for a shadow tree of ours, that changes with the colour. */
+  const inside = new Set();
+  share.sheet = css => { const e = document.createElement('style'); e.textContent = share.dye(css); inside.add([new WeakRef(e), css]); return e; };
+  /** `exact`: its reds aren't Crepuscolo's. */
+  share.style = (key, css, exact = false) => {
+    if (css && !exact) written.set(key, css); else written.delete(key);
+    css = css && (exact ? css : share.dye(css));
     let sheet = sheets.get(key);
     if (!css) { sheet?.remove(); sheets.delete(key); return; }
     if (!sheet) { sheet = document.createElement('style'); sheet.dataset.crepuscolo = key; sheets.set(key, sheet); }
@@ -302,6 +315,8 @@
   /** `then(element)` for what matches `selector`, whenever the page has changed. */
   share.watch = (selector, then) => { watched.push([selector, then]); };
   share.redraw = () => { epoch++; schedule(); };
+  /** Tell `watch` again: something shown changed without the page changing. */
+  share.look = () => schedule();
   share.messageOf = li => {
     const [, channelId, id] = /^chat-messages-(\d+)-(\d+)$/.exec(li?.id ?? '') ?? [];
     const message = id && stores.MessageStore.getMessage(channelId, id);
@@ -405,6 +420,8 @@
     share.facts = bridge.facts;
     share.volume = bridge.volume;
     for (const w of watchers) quiet(w);
+    let colour;
+    share.live(() => { const now = share.plugin('AccentColour')?.colour; if (now === colour) return; colour = now; for (const [key, css] of [...written]) share.style(key, css); for (const one of inside) { const e = one[0].deref(); if (e) e.textContent = share.dye(one[1]); else inside.delete(one); } });
     share.live(() => share.redraw());
     observe();
     quiet(meet);

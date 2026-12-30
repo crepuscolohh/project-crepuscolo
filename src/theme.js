@@ -5,6 +5,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { dye } = require('./mod/dye');
 
 // How light each step is in Discord's scales: neutral 1, 2, 3…, blurple 1, 2, 3…
 const NEUTRAL = [100, 98.4, 97.1, 95.5, 94.1, 92.5, 91.4, 89.8, 88.4, 86.9, 85.5, 83.9, 82.7, 81.2, 79.8, 78.2, 77.1, 75.5, 74.1, 72.5,
@@ -42,7 +43,8 @@ function red(light) {
   return light > 64.8 ? `4 100% ${round(light)}%` : `355 62% ${round(light * 0.757)}%`;
 }
 
-function css() {
+/** Everything dyed red, or a colour `turn` degrees away. */
+function css(turn = 0) {
   const lines = [];
   const scale = (name, step, colour) => lines.push(`--${name}-${step}-hsl:${colour}!important;`);
   NEUTRAL.forEach((l, i) => scale('neutral', i + 1, grey(l)));
@@ -54,7 +56,7 @@ function css() {
     scale('opacity-blurple', step, '355 70% 58%');
   }
   const dark = ':is(.theme-dark,.theme-darker,.theme-midnight):not(.high-contrast-mode)';
-  return `${dark}{${lines.join('')}}\n${fs.readFileSync(path.join(__dirname, 'page', 'theme.css'), 'utf8')}`;
+  return dye(`${dark}{${lines.join('')}}\n${fs.readFileSync(path.join(__dirname, 'page', 'theme.css'), 'utf8')}`, turn);
 }
 
 // The gradients of Discord's own picker, laid on by Crepuscolo: [name, for light themes, angle, colour and place…].
@@ -73,4 +75,6 @@ const GRADIENTS = [
   ['Hexagon', false, 135, '#4645ff 0%, #af01f3 33.33%, #ff6698 66.67%, #f89a03 100%'],
 ].map(([name, light, angle, stops]) => ({ name, light, css: `linear-gradient(${angle}deg, ${stops})` }));
 
-module.exports = { css, grey, red, GRADIENTS, gradient: i => GRADIENTS[i] ? fs.readFileSync(path.join(__dirname, 'page', 'gradient.css'), 'utf8').replace('/*gradient*/', GRADIENTS[i].css) : '' };
+const VEILED = fs.readFileSync(path.join(__dirname, 'page', 'gradient.css'), 'utf8');
+
+module.exports = { css, grey, red, GRADIENTS, VEILED, gradient: i => GRADIENTS[i] ? VEILED.replace('/*gradient*/', GRADIENTS[i].css) : '' };

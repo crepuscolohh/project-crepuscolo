@@ -41,7 +41,7 @@
     const style = STYLES[mode];
     if (!style || !text.trim()) return text;
     return outsideCode(text, part => (/https?:\/\/|<[@#:at]/.test(part)
-      ? part.split(' ').map(w => (/^https?:\/\//.test(w) || /^<.*>$/s.test(w) ? w : style(w))).join(' ')
+      ? part.split(' ').map(w => (/https?:\/\/|<.*>/s.test(w) ? w : style(w))).join(' ')
       // The spaces next to a piece of code stay where they are.
       : part.replace(/^(\s*)([^]*?)(\s*)$/, (_, before, middle, after) => before + (middle && style(middle)) + after)));
   }

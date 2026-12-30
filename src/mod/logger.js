@@ -96,9 +96,9 @@
     }
   });
   share.style('logger', `
-    [data-crepuscolo-deleted=text] [class*="messageContent_"], [data-crepuscolo-deleted=text] [class*="messageContent_"] :is(a, span, strong, em, code) { color: #f25f6a !important; }
+    [data-crepuscolo-deleted=text] [class*="messageContent_"], [data-crepuscolo-deleted=text] [class*="messageContent_"] :is(a, span, strong, em, code) { color: rgb(242, 95, 106) !important; }
     [data-crepuscolo-deleted=text] [class*="container_"][id^="message-accessories-"] :is(img, video) { filter: grayscale(1) brightness(.6); }
-    [data-crepuscolo-deleted=overlay] > div { background: rgb(224 48 62 / .17) !important; }
+    [data-crepuscolo-deleted=overlay] > div { background: rgba(224, 48, 62, .17) !important; }
     crepuscolo-edits { display: block; font-size: 1rem; line-height: 1.375; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-muted); }
     crepuscolo-edits span { margin-inline-start: 4px; font-size: .625rem; }`);
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0
+
+Ninety more plugins: 150 in all. The new ones are off until you turn them on, except going back and forward between chats, the warning on risky files and the one on links that aren't what they say.
+
+- **Writing**: take a message back before it leaves, the arrow for what you sent before, drafts that wait for you, sums, symbols, tables and code pasted as they should be, a question before pinging everyone.
+- **Reading**: long messages folded, numbers beside lines of code, colours next to their codes, words of yours lit up, measures turned into yours, words to find on the page, a day to go to.
+- **Pictures, sound and video**: a faster voice message, one sound at a time, a video in a small window, large pictures under the mouse, all the files of a message saved at once.
+- **Calls**: muted when you come in, a key to stay quiet while held, keys that work in every program, busy while you talk, who was there when it ends, a word to take a break.
+- **Privacy**: notifications without the text, quiet hours, a blur when you're away, names hidden for a screenshot, photos without their place.
+- **Servers**: tabs, unread counts, who is writing in each channel, notes on channels and servers, what a person may do, cleaner lists.
+- **Looks**: your accent colour, font and background, bubbles, reading width, sizes of emoji and pictures, the shape of avatars, thin scrollbars, names and local times for your friends.
+- **Tools**: a notepad, a chat in numbers, its links and files, how long you've been on Discord.
+- Styles for your text no longer touch a link with something stuck to it.
+
+It was tried on made-up servers only: calls, streams and Spotify haven't been tried with a real account.
+
 ## 0.2.0
 
 Everything the native Crepuscolo has beyond Discord is here now, in Discord's own app.

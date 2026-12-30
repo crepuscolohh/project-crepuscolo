@@ -108,7 +108,7 @@ Recommends: libayatana-appindicator3-1 | libappindicator3-1
 Maintainer: crepuscolohh <288745276+crepuscolohh@users.noreply.github.com>
 Homepage: https://github.com/crepuscolohh/project-crepuscolo
 Description: Discord's own app in a window of Crepuscolo's
- Opens the real Discord with Crepuscolo's colours, sixty plugins, themes, and
+ Opens the real Discord with Crepuscolo's colours, 150 plugins, themes, and
  its own tools for chats, calls and profiles. Not made or approved by Discord.
 `);
   const deb = path.join(DIST, `${NAME}_${version}_amd64.deb`);

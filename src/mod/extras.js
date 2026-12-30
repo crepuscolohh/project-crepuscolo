@@ -73,7 +73,7 @@
   share.themeGrid = again => {
     const now = share.themeNow();
     const wear = id => { share.wear(id); setTimeout(again, 80); };
-    return [node('div', { className: 'themes' }, share.THEMES.map(([id, en, it,, colour]) => node('button', { className: 'theme', type: 'button', 'aria-pressed': String(now === id), onclick: () => wear(id) }, node('i', { style: `background: ${colour}` }), two(en, it)))),
+    return [node('div', { className: 'themes' }, share.THEMES.map(([id, en, it,, colour]) => node('button', { className: 'theme', type: 'button', 'aria-pressed': String(now === id), onclick: () => wear(id) }, node('i', { style: share.dye(`background: ${colour}`) }), two(en, it)))),
       node('div', { className: 'swatches' }, share.facts.gradients.map((g, i) => node('button', { className: 'swatch', type: 'button', title: g.name, 'aria-label': g.name, 'aria-pressed': String(now === `g${i}`), style: `background: ${g.css}`, onclick: () => wear(`g${i}`) })))];
   };
   panels.Theme = { title: () => two('Theme', 'Tema'), wide: 440, fill(body, again) {
@@ -106,7 +106,7 @@
       list.replaceChildren(...found.map(p => ui.toggle(share.say(p.name), share.say(p.about), share.get('plugins')[p.id].on, on => share.setPlugin(p.id, { on }))));
       if (found.length === 0) list.append(node('p', { className: 'empty', textContent: two('No plugin like that', 'Nessun plugin così') }));
     };
-    const search = node('input', { type: 'search', value: sought, placeholder: two('Search 60 plugins', 'Cerca tra 60 plugin'), autofocus: true, style: 'width: 100%', oninput: () => { sought = search.value; show(); } });
+    const search = node('input', { type: 'search', value: sought, placeholder: two(`Search ${share.PLUGINS.length} plugins`, `Cerca tra ${share.PLUGINS.length} plugin`), autofocus: true, style: 'width: 100%', oninput: () => { sought = search.value; show(); } });
     put(body, search, list, node('div', { className: 'buttons' }, ui.button(two('All their settings', 'Tutte le loro impostazioni'), () => { share.shutTools(); share.settings('plugins'); }, 'quiet')));
     show();
   } };
@@ -316,7 +316,7 @@
       const host = document.createElement('crepuscolo-spotify');
       ui.apart(host);
       box = { host, root: host.attachShadow({ mode: 'closed' }), inner: node('div', { className: 'box' }) };
-      box.root.append(node('style', { textContent: ui.SHEET + SPOTIFY }), box.inner);
+      box.root.append(share.sheet(ui.SHEET + SPOTIFY), box.inner);
     }
     const panel = document.querySelector('section[class*="panels_"]');
     if (panel && box.host.parentNode !== panel) panel.prepend(box.host);

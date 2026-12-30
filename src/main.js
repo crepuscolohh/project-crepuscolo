@@ -19,6 +19,8 @@ const { bundle } = require('./mod');
 const { Themes } = require('./themes');
 const { Games } = require('./games');
 const { Talk } = require('./talk');
+const { Keys } = require('./keys');
+const { TURNS } = require('./mod/dye');
 const { answers } = require('./ask');
 
 const ICON = path.join(__dirname, '..', 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
@@ -57,6 +59,7 @@ let themes = null;
 let games = null;
 let talk = null;
 let ask = null;
+let keys = null;
 let quitting = false;
 
 if (!app.requestSingleInstanceLock()) {
@@ -75,7 +78,8 @@ function start() {
   themes = new Themes(path.join(app.getPath('userData'), 'theme.css'));
   games = new Games(said => tell('game', said));
   talk = new Talk(globalShortcut, on => tell('talk', on));
-  ask = answers({ window: () => win, themes, talk, settings, tell });
+  keys = new Keys(globalShortcut, what => tell('key', what), taken => tell('keys-taken', taken));
+  ask = answers({ window: () => win, themes, talk, settings, tell, show });
   Menu.setApplicationMenu(null);
 
   const s = session.defaultSession;
@@ -94,6 +98,7 @@ function start() {
 
   if (settings.get('games')) games.start();
   if (settings.get('talkKey')) talk.use(settings.get('talkKey'));
+  keys.use(settings.plugin('GlobalKeys'));
   tray = new Tray({ icon: ICON, show, toggle, key, panel: openPanel, quit: () => app.quit() });
   open();
 }
@@ -232,7 +237,7 @@ const extras = fs.readFileSync(path.join(PAGE, 'extras.css'), 'utf8');
 function dress() {
   const gradient = settings.get('gradient');
   return {
-    base: settings.get('theme') ? theme.css() : '',
+    base: settings.get('theme') ? theme.css(TURNS[settings.plugin('AccentColour')?.colour]) : '',
     gradient: gradient >= 0 ? theme.gradient(gradient) : '',
     theme: settings.get('themeName') ? themes.css() : '',
     own: settings.get('quickCss'),
@@ -245,7 +250,7 @@ ipcMain.on('start', event => {
   event.returnValue = heard(event)
     ? {
       settings: settings.values, dress: dress(), extras, mod: bundle(), maximized: win.isMaximized(), version: app.getVersion(), platform: process.platform,
-      facts: { autostart: autostart.possible(), gradients: theme.GRADIENTS, admin: ask.admin, versions: { electron: process.versions.electron, chrome: process.versions.chrome }, x11: process.platform !== 'linux' || process.env.XDG_SESSION_TYPE !== 'wayland' },
+      facts: { autostart: autostart.possible(), gradients: theme.GRADIENTS, veiled: theme.VEILED, admin: ask.admin, versions: { electron: process.versions.electron, chrome: process.versions.chrome }, x11: process.platform !== 'linux' || process.env.XDG_SESSION_TYPE !== 'wayland' },
     }
     : null;
 });
@@ -267,7 +272,9 @@ ipcMain.handle('settings', (event, change) => {
     const now = settings.set(change);
     if (now.autostart !== before.autostart) autostart.set(now.autostart);
     if (now.games !== before.games) now.games ? games.start() : games.stop();
-    if (['theme', 'gradient', 'themeName', 'quickCss'].some(key => now[key] !== before[key])) redress();
+    const accent = at => JSON.stringify(at.plugins.AccentColour);
+    if (['theme', 'gradient', 'themeName', 'quickCss'].some(key => now[key] !== before[key]) || accent(now) !== accent(before)) redress();
+    if (now.plugins !== before.plugins) keys.use(settings.plugin('GlobalKeys'));
     return now;
   } catch (e) {
     dialog.showErrorBox('Crepuscolo', `${e.message}`);

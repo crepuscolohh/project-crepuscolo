@@ -14,6 +14,7 @@ test('styles leave code, links and mentions alone', () => {
   assert.equal(t.transform('hi there', 'spoilers'), '||hi|| ||there||');
   assert.equal(t.transform('hi `code` https://x.org/Ab', 'reverse'), 'ih `code` https://x.org/Ab');
   assert.equal(t.transform('ciao <@12>', 'mocking'), 'CiAo <@12>');
+  assert.equal(t.transform('ciao ||https://x.org/Ab|| (<@12>)', 'mocking'), 'CiAo ||https://x.org/Ab|| (<@12>)');
   assert.equal(t.transform('hello', 'none'), 'hello');
 });
 

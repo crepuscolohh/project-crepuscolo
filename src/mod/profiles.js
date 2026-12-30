@@ -19,7 +19,10 @@
     return hash ? `${CDN}/banners/${user.id}/${hash}.${moving(hash) ? 'gif' : 'png'}?size=1024` : null;
   };
 
-  function note(user) {
+  share.pictures = { avatar, banner };
+
+  /** Write a note about a person, or about a channel or a server when it has a `name`. */
+  function note(user, name = share.nameOf(user)) {
     const was = share.get('notes')[user.id] ?? '';
     const area = node('textarea', { value: was, maxLength: 4000, autofocus: true, placeholder: two('What you want to remember', 'Quello che vuoi ricordare'), style: 'min-height: 130px' });
     const keep = () => {
@@ -28,8 +31,9 @@
       share.set({ notes });
       document.querySelectorAll('.crepuscolo-profile').forEach(e => e.remove());
       share.redraw();
+      share.look();
     };
-    ui.dialog({ title: two(`Note about ${share.nameOf(user)}`, `Nota su ${share.nameOf(user)}`), wide: 460,
+    ui.dialog({ title: two(`Note about ${name}`, `Nota su ${name}`), wide: 460,
       fill: body => body.append(node('p', { textContent: two('It stays on this computer. Discord never gets it.', 'Resta in questo computer. Discord non la riceve.') }), area),
       foot: d => [ui.button(two('Cancel', 'Annulla'), () => d.close(), 'quiet'), ui.button(two('Save', 'Salva'), () => { keep(); d.close(); })] });
   }

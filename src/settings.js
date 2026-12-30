@@ -62,6 +62,11 @@ const SETTINGS = {
   pins: [[], list(12, v => text(v, 32))],
   notes: [{}, v => object(v) ? Object.fromEntries(Object.entries(v).filter(([k, n]) => id(k) && text(n, 4000)).slice(0, 5000)) : undefined],
   saved: [[], list(500, v => object(v) && id(v.id) && id(v.channel) ? { id: v.id, channel: v.channel, author: text(v.author, 100) ?? '', place: text(v.place, 200) ?? '', text: text(v.text, 4000) ?? '', time: text(v.time, 40) ?? '' } : null)],
+  notepad: ['', v => text(v, 50000)],
+  tabs: [[], list(20, v => (id(v) ? v : null))],
+  // Minutes of use each day (TimeSpent), and what you were before a call (BusyStatus).
+  usage: [{}, v => object(v) ? Object.fromEntries(Object.entries(v).filter(([day, n]) => /^\d{4}-\d\d-\d\d$/.test(day) && whole(n, 0, 1440) !== undefined).sort().slice(-90)) : undefined],
+  statusBefore: ['', v => ['', 'online', 'idle'].includes(v) ? v : undefined],
   presence: [PRESENCE, v => object(v) ? presence(v) : undefined],
   games: [true, yes],
   spamWarnings: [true, yes],

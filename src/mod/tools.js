@@ -33,6 +33,13 @@
     Settings: '<path d="M4 7h9m5 0h2M4 12h2m5 0h9M4 17h9m5 0h2"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="8.5" cy="12" r="2.2"/><circle cx="15.5" cy="17" r="2.2"/>',
     Help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.5a2.4 2.4 0 1 1 3.4 2.2c-.8.4-1.1.9-1.1 1.8M12 16.5h.01"/>',
     Admin: '<path d="m4 8 4 3.5L12 5l4 6.5L20 8l-1.5 10h-13z"/>',
+    Anonymous: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.7 3.3-5.5 7-5.5s6.4 1.8 7 5.5M4 4l16 16"/>',
+    FindHere: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5"/>',
+    GoToDate: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4m7-4v4M12 13v4m-2-2 2 2 2-2"/>',
+    ChatStats: '<path d="M5 20V11m5 9V5m5 15v-7m5 7V9"/>',
+    ChatLinks: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    Notepad: '<path d="M6 4h12v16H6zM9 8.5h6M9 12h6M9 15.5h3.5"/>',
+    TimeSpent: '<path d="M7 4h10M7 20h10M8 4c0 5 8 5.5 8 8s-8 3-8 8M16 4c0 5-8 5.5-8 8s8 3 8 8"/>',
     back: '<path d="m14 6-6 6 6 6"/>',
   };
   const T = (id, en, it, enAbout, itAbout, more) => ({ id, name: () => two(en, it), about: () => two(enAbout, itAbout), ...more });
@@ -49,6 +56,7 @@
     T('MuteSounds', 'Mute app sounds', 'Suoni spenti', 'No notification sounds', 'Nessun suono di notifica', { on: () => share.store('NotificationSettingsStore')?.getDisableAllSounds() === true, run: () => { const off = share.store('NotificationSettingsStore').getDisableAllSounds(); share.piece('sounds')?.toggleDisableAllSounds(!off); } }),
     T('FocusMode', 'Focus mode', 'Modalità focus', 'Only the chat, no lists (F9)', 'Solo la chat, niente elenchi (F9)', { shows: true, closes: true, here: () => plugin('FocusMode') !== null, on: () => share.focused(), run: () => share.focus() }),
     T('CompactChat', 'Compact chat', 'Chat compatta', 'Tighter messages, more on the screen', 'Messaggi più stretti, più roba sullo schermo', { on: compact, run: () => { const on = !compact(); share.piece('account')?.updateAsync('textAndImages', t => { t.messageDisplayCompact = { value: on }; }, 0); } }),
+    T('Anonymous', 'Blur names', 'Sfoca i nomi', 'Names and faces blurred, for a screenshot to share', 'Nomi e facce sfocati, per una schermata da condividere', { shows: true, here: () => plugin('AnonymousMode') !== null, on: () => plugin('AnonymousMode')?.active === true, run: () => { const p = plugin('AnonymousMode'); if (p) share.setPlugin('AnonymousMode', { active: !p.active }); } }),
     T('AlwaysOnTop', 'Always on top', 'Sempre in primo piano', 'Keeps this window above the others', 'Tiene questa finestra sopra le altre', { on: () => onTop, run: async () => { onTop = await share.ask('top', !onTop) === true; } }),
   ];
   const count = n => (n > 0 ? String(n) : '');
@@ -61,6 +69,12 @@
     T('VoiceLog', 'Voice log', 'Registro vocale', 'Who joined, left or moved', 'Chi è entrato, uscito o si è spostato', { here: () => plugin('VoiceLogs') !== null, detail: () => count(share.voiceLog.length), run: () => page(share.panels.VoiceLog) }),
     T('Audio', 'Audio and stream', 'Audio e diretta', 'Volumes, noise, push to talk, screen sharing', 'Volumi, rumore, premi per parlare, schermo', { shows: true, here: () => plugin('QuickAudioControls') !== null, on: () => share.myStream() !== null, detail: () => (share.myStream() ? two('Live', 'In diretta') : ''), run: () => page(share.panels.Audio) }),
     T('Presence', 'Custom presence', 'Attività personalizzata', 'Your own Playing or Listening', 'Un «Sta giocando a» scritto da te', { here: () => plugin('CustomRPC') !== null, detail: () => (share.get('presence').on ? two('On', 'Attiva') : ''), run: () => share.openPresence() }),
+    T('FindHere', 'Find on this page', 'Cerca in questa pagina', 'Among the messages on the screen (Ctrl+Alt+F)', 'Tra i messaggi sullo schermo (Ctrl+Alt+F)', { here: () => plugin('FindHere') !== null && share.here() !== null, run: () => share.openFind() }),
+    T('GoToDate', 'Go to a day', 'Vai a un giorno', 'Opens this chat at a day, or at its beginning', 'Apre questa chat a un giorno, o dall’inizio', { here: () => plugin('GoToDate') !== null && share.here() !== null, run: () => page(share.panels.GoToDate) }),
+    T('ChatStats', 'Chat in numbers', 'Chat in numeri', 'Who writes most, when, with which emoji', 'Chi scrive di più, quando, con quali emoji', { here: () => plugin('ChatStats') !== null && share.here() !== null, run: () => page(share.panels.ChatStats) }),
+    T('ChatLinks', 'Links and files', 'Link e file', 'What was linked or attached in this chat', 'Quello che è stato linkato o allegato in questa chat', { here: () => plugin('ChatLinks') !== null && share.here() !== null, run: () => page(share.panels.ChatLinks) }),
+    T('Notepad', 'Notepad', 'Blocco note', 'A page of your own, always at hand', 'Una pagina tua, sempre a portata', { here: () => plugin('Notepad') !== null, run: () => page(share.panels.Notepad) }),
+    T('TimeSpent', 'Time on Discord', 'Tempo su Discord', 'How long you used it each day', 'Quanto l’hai usato ogni giorno', { here: () => plugin('TimeSpent') !== null, detail: () => (share.spentToday() ? share.words.span(share.spentToday() * 60000, share.lang()) : ''), run: () => page(share.panels.TimeSpent) }),
     T('Theme', 'Theme', 'Tema', 'Change the colours', 'Cambia i colori', { run: () => page(share.panels.Theme) }),
   ];
   const APP = [
@@ -114,6 +128,8 @@
     .top { display: flex; align-items: center; gap: 8px; padding: 10px 12px 2px 8px; }
     .top h1 { flex: 1; font-size: 17px; }
     .page { padding: 6px 16px 16px; }
+    .fill { background: #cc2f3d; }
+    .fill.none { background: #4a3a3e; }
     ${share.SWATCHES}`;
 
   let host = null, root, bar, pop = null, token = null, current = null;
@@ -124,7 +140,7 @@
       root = host.attachShadow({ mode: 'closed' });
       ui.apart(host);
       bar = node('div', { className: 'bar', role: 'toolbar', 'aria-label': 'Crepuscolo' });
-      root.append(node('style', { textContent: ui.SHEET + CSS }), bar);
+      root.append(share.sheet(ui.SHEET + CSS), bar);
     }
     document.body.append(host);
     pins();
@@ -192,6 +208,16 @@
     if (stays && pop) { await share.wait(30); if (pop && current === 'menu') menu(); }
     pins();
   }
+  // Ctrl+Alt and a number: the tools with a star.
+  addEventListener('keydown', event => {
+    const n = /^Digit([1-9])$/.exec(event.code)?.[1];
+    if (!n || !event.ctrlKey || !event.altKey || event.shiftKey || event.metaKey || event.repeat || !plugin('ToolKeys') || !app.dispatcher) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const t = ALL.find(x => x.id === share.get('pins')[n - 1]);
+    if (t && here(t)) run(t);
+    else share.toast(t ? two(`${t.name()} can’t be used here`, `${t.name()} qui non si può usare`) : two(`There is no star number ${n}: give one to a tool in the Tools menu`, `Non c’è una stella numero ${n}: dalla a uno strumento nel menu`), { ms: 4000 });
+  }, true);
   share.runTool = id => { const t = ALL.find(x => x.id === id); if (t && here(t)) run(t); };
 
   /** A page that hangs from the bar: `{title(), wide, fill(body, again)}`. */

@@ -2,7 +2,7 @@
 (function (share) {
   'use strict';
 
-  const { text, node, plugin, two, app } = share;
+  const { text, words: more, node, plugin, two, app } = share;
   const BOX = '[role="textbox"][contenteditable="true"]';
   /** The box you write a message in, if `target` is inside one. */
   const writing = target => target?.closest?.(BOX) ?? null;
@@ -10,6 +10,7 @@
   const mainBox = () => document.querySelector(`[class*="channelTextArea_"] ${BOX}`);
   share.mainBox = mainBox;
   const wordsIn = box => { const { textValue } = share.propsNear(box, ['textValue'], 60); return typeof textValue === 'string' ? textValue : box.innerText; };
+  share.wordsIn = wordsIn;
 
   /** What Discord takes in one message from you. */
   const most = () => (share.me()?.premiumType === 2 ? 4000 : 2000);
@@ -20,6 +21,8 @@
     if (!edit && (p = plugin('QuickSnippets'))?.autoExpandTrigger) t = text.expandAll(t, share.get('snippets'));
     if ((p = plugin('ClearURLs')) && (!edit || p.cleanEdits)) t = share.cleanText(t, p.customRules);
     if ((p = plugin('TextReplace')) && (!edit || p.applyOnEdit)) t = text.replaceAll(t, p.rules);
+    if (plugin('Symbols')) t = more.symbols(t);
+    if ((p = plugin('ItalianAccents')) && (!edit || p.applyOnEdit)) t = more.accents(t);
     if (!edit) {
       if ((p = plugin('AutoCorrect'))) t = text.correct(t, p);
       if ((p = plugin('AutoCapitalize'))) t = text.capitalize(t, p);
@@ -27,8 +30,10 @@
     if ((p = plugin('FixSocialEmbeds')) && (!edit || p.applyOnEdit)) t = text.fixEmbeds(t, p);
     if (!edit && plugin('FixCodeblocks')) t = text.closeFences(t);
     if ((p = plugin('SendTimestamps')) && (!edit || p.applyOnEdit)) t = text.timestamps(t, p);
+    if (plugin('NoLinkPreviews')) t = more.quietLinks(t);
     if (!edit) {
       if (plugin('QuickCommands')) t = text.command(t);
+      if (plugin('DiceRoller')) t = more.dice(t, share.lang());
       if ((p = plugin('SpoilerAll'))) t = text.spoiler(t, p.mode);
       if ((p = plugin('TextTransformer'))) t = text.transform(t, p.mode);
     }
@@ -40,8 +45,14 @@
   const dressedOnes = new WeakSet();
   share.whenApp(() => {
     const send = app.messages;
-    share.patch(send, 'sendMessage', was => function (channelId, message, ready, options = {}) {
+    let sendAsIs = null;
+    share.patch(send, 'sendMessage', was => (sendAsIs = was, function (channelId, message, ready, options = {}) {
       if (typeof message?.content !== 'string' || !message.content || dressedOnes.has(message)) return was.call(this, channelId, message, ready, options);
+      // Some plugins make it wait, or stop it: then for Discord it's simply still on its way.
+      const held = share.quiet(share.hold, channelId, message, options);
+      return held ? held.then(goes => (goes ? go.call(this, channelId, message, ready, options) : new Promise(() => {}))) : go.call(this, channelId, message, ready, options);
+    }));
+    function go(channelId, message, ready, options) {
       const silent = plugin('SilentMessageToggle');
       const mark = silent?.active && !message.content.startsWith('@silent') ? '@silent ' : '';
       const split = plugin('SplitLargeMessages');
@@ -49,13 +60,13 @@
       const pieces = split ? text.split(whole, Math.min(split.maxLength, most()) - mark.length) : [whole];
       if (silent?.active && silent.autoDisable) share.setPlugin('SilentMessageToggle', { active: false });
       const all = pieces.map(content => { const m = { ...message, content: mark + content }; dressedOnes.add(m); return m; });
-      if (all.length === 1) return was.call(this, channelId, all[0], ready, options);
+      if (all.length === 1) return sendAsIs.call(this, channelId, all[0], ready, options);
       // The answer goes on the first, what's attached on the last.
       const { messageReference, allowedMentions, attachmentsToUpload, stickerIds, poll, nonce, ...rest } = options;
-      return all.reduce((before, m, i) => before.then(() => was.call(this, channelId, m, ready, {
+      return all.reduce((before, m, i) => before.then(() => sendAsIs.call(this, channelId, m, ready, {
         ...rest, ...(i === 0 ? { messageReference, allowedMentions } : allowedMentions && { allowedMentions: { parse: allowedMentions.parse } }), ...(i === all.length - 1 && { attachmentsToUpload, stickerIds, poll }),
       })), Promise.resolve());
-    });
+    }
     share.patch(send, 'editMessage', was => function (channelId, id, change, ...more) {
       return was.call(this, channelId, id, typeof change?.content === 'string' && change.content ? { ...change, content: dressed(change.content, { edit: true, channelId }) } : change, ...more);
     });
@@ -108,39 +119,50 @@
     ours.add(event);
     box.dispatchEvent(event);
   }
+  share.paste = paste;
+  const pasters = [];
+  /** `then(words, box)`: what to paste in place of `words`, or null to leave them. */
+  share.pasting = then => { pasters.push(then); };
   addEventListener('paste', event => {
-    const p = plugin('ClearURLs');
-    if (!p || ours.has(event) || !event.isTrusted || event.clipboardData.files.length > 0) return;
+    if (ours.has(event) || !event.isTrusted || event.clipboardData.files.length > 0) return;
     const box = writing(event.target);
     const words = event.clipboardData.getData('text/plain');
-    const clean = box && share.cleanText(words, p.customRules);
-    if (!box || clean === words) return;
+    if (!box || !words) return;
+    const p = plugin('ClearURLs');
+    let now = p ? share.cleanText(words, p.customRules) : words;
+    for (const then of pasters) now = share.quiet(then, now, box) ?? now;
+    if (now === words) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    paste(box, clean);
+    paste(box, now);
   }, true);
 
+  /** What's written before the caret, on its line. */
+  share.beforeCaret = () => {
+    const at = getSelection();
+    return at?.isCollapsed && at.anchorNode?.nodeType === Node.TEXT_NODE ? at.anchorNode.data.slice(0, at.anchorOffset) : '';
+  };
+  /** Take `erase` letters away before the caret and put `words` there. */
+  share.replaceBefore = (box, erase, words) => {
+    for (let i = 0; i < erase; i++) box.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true, cancelable: true, composed: true }));
+    paste(box, words);
+  };
   addEventListener('keydown', event => {
     const box = writing(event.target);
     if (!box || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.key === 'Enter' && !event.shiftKey && box === mainBox()) {
       const words = wordsIn(box).trim();
       // Longer than Discord sends, or a command of ours, that Discord would look for among its own.
-      const own = (plugin('SplitLargeMessages') && words.length > most()) || (plugin('QuickCommands') && words.startsWith('/') && text.command(words) !== words);
+      const own = (plugin('SplitLargeMessages') && words.length > most()) || (plugin('QuickCommands') && words.startsWith('/') && text.command(words) !== words) || (plugin('DiceRoller') && more.isDice(words));
       if (own && share.here() && sendLong(share.here(), words)) { event.preventDefault(); event.stopImmediatePropagation(); }
       return;
     }
     if (event.key !== ' ' || !plugin('QuickSnippets')) return;
-    const at = getSelection();
-    if (!at?.isCollapsed || at.anchorNode?.nodeType !== Node.TEXT_NODE) return;
-    const found = share.expand(at.anchorNode.data.slice(0, at.anchorOffset), share.get('snippets'));
+    const found = share.expand(share.beforeCaret(), share.get('snippets'));
     if (found === null) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    for (let i = 0; i < found.erase; i++) {
-      box.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true, cancelable: true, composed: true }));
-    }
-    paste(box, found.text);
+    share.replaceBefore(box, found.erase, found.text);
   }, true);
 
   // The message box: a counter, the silent bell and the buttons you want.

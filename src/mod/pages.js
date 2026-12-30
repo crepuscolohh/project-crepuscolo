@@ -123,7 +123,7 @@
         typing.colour > 1 && node('input', { type: 'color', value: typing.b, 'aria-label': two('Second colour', 'Secondo colore'), oninput: event => type({ b: event.target.value }) })));
   }
 
-  // The sixty plugins.
+  // The plugins.
   let sought = '', area = 'all';
   const opened = new Set();
   const NUMBER = (p, s) => { const e = node('input', { type: 'number', min: s.min, max: s.max, value: share.get('plugins')[p.id][s.key], onchange: () => { const v = Math.min(s.max, Math.max(s.min, Math.round(Number(e.value)) || s.min)); e.value = v; share.setPlugin(p.id, { [s.key]: v }); } }); return e; };
@@ -134,7 +134,14 @@
     if (s.kind === 'number') return ui.row(name, about, NUMBER(p, s));
     if (s.kind === 'choice') return ui.row(name, about, ui.select(s.options.map(([v, n]) => [v, share.say(n)]), value, change));
     if (s.kind === 'lines') { const e = node('textarea', { value, placeholder: s.hint, spellcheck: false, oninput: ui.later(() => change(e.value)) }); return ui.field(name, about, e); }
-    return ui.field(name, about, input(value, ui.later(change), { placeholder: s.hint }));
+    const line = input(value, ui.later(change), { placeholder: s.hint });
+    if (s.file) return ui.field(name, about, node('div', { style: 'display: flex; gap: 8px' }, line, ui.button(two('Choose a file', 'Scegli un file'), async event => {
+      event.preventDefault();
+      const got = await share.ask(s.file);
+      if (got?.error) share.toast(two('Up to 25 MB', 'Fino a 25 MB'), { title: two('That file can’t be used', 'Quel file non si può usare'), kind: 'bad' });
+      if (got?.link) { line.value = got.link; change(got.link); }
+    }, 'quiet')));
+    return ui.field(name, about, line);
   }
   function plugins(page) {
     const list = node('div'), chips = node('div', { className: 'chips' });
@@ -402,7 +409,7 @@
     share.requestsChanged = () => { due ??= setTimeout(() => { due = null; if (want.until === null) draw(); }, 400); };
     const timer = setInterval(() => { if (want.until === null) draw(); }, 1000);
     host.close = () => { clearInterval(timer); share.requestsChanged = null; host.remove(); float = null; };
-    root.append(node('style', { textContent: ui.SHEET + FLOAT }), header, sum, bars, node('div', { className: 'tools' }, search, tick('api', 'Discord'), tick('media', two('Pictures and media', 'Immagini e media'))), log);
+    root.append(share.sheet(ui.SHEET + FLOAT), header, sum, bars, node('div', { className: 'tools' }, search, tick('api', 'Discord'), tick('media', two('Pictures and media', 'Immagini e media'))), log);
     document.body.append(host);
     float = host;
     draw();

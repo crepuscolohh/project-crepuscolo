@@ -82,6 +82,8 @@
     down: svg('<path d="m7 10 5 5 5-5"/>'),
     go: svg('<path d="M5 12h13m-5-6 6 6-6 6"/>'),
     lock: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    up: svg('<path d="m7 14 5-5 5 5"/>'),
+    window: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 12h6v4h-6z"/>'),
     bell: svg('<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>'),
     bellOff: svg('<path d="M6 16v-5a6 6 0 0 1 10-4.5M18 11v5l1.5 2h-15M10 21h4M4 4l16 16"/>'),
   };
@@ -109,7 +111,7 @@
       if (e !== 'keydown') return;
       if (catching) { event.preventDefault(); const then = catching; catching = null; return then(event); }
       if (event.key === 'Escape') { event.preventDefault(); (open.at(-1) ?? event.target).close?.(); }
-      else if (mine) open.at(-1)?.key?.(event);
+      else if (mine) (open.at(-1) ?? event.target).key?.(event);
     }, true);
   }
   /** Keep what happens on `host` from Discord's page around it. */
@@ -143,7 +145,7 @@
     let began = false;
     box.addEventListener('pointerdown', event => { began = event.target === box; });
     box.addEventListener('click', event => { if (began && event.target === box) me.close(); });
-    root.append(node('style', { textContent: SHEET + DIALOG + css }), box);
+    root.append(share.sheet(SHEET + DIALOG + css), box);
     share.quiet(fill, body, me);
     document.body.append(host);
     open.push(me);
@@ -183,6 +185,7 @@
     .toast.bad { background: #4a1219; }
     .toast .also { margin-top: 6px; color: #ffb4ae; font-size: 14px; font-weight: 600; }
     .toast.bad .about { color: #e8c9ca; }
+    .toast .grow > div { white-space: pre-line; }
     .toast.gone { opacity: 0; transform: translateX(16px); }
     .toast.click { cursor: pointer; }
     .toast .x { width: 24px; height: 24px; margin: -1px 0 0; }
@@ -194,7 +197,7 @@
       const host = document.createElement('crepuscolo-notices');
       pile = { host, root: host.attachShadow({ mode: 'closed' }) };
       apart(host);
-      pile.root.append(node('style', { textContent: SHEET + PILE }));
+      pile.root.append(share.sheet(SHEET + PILE));
       host.popover = 'manual';
       document.body.append(host);
     }
