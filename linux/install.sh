@@ -16,7 +16,10 @@ refresh() {
 }
 
 # (The kernel cuts a program's name after 15 letters.)
-if pgrep -u "$(id -u)" -x crepuscolo-desk >/dev/null 2>&1; then
+running() { pgrep -u "$(id -u)" -x crepuscolo-desk >/dev/null 2>&1; }
+# Just closed, it takes a moment to be gone.
+for _ in 1 2 3 4 5; do running || break; sleep 1; done
+if running; then
     echo "Crepuscolo Desktop is open: quit it from its tray icon, then try again." >&2
     exit 1
 fi
