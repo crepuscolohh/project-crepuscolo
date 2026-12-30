@@ -23,7 +23,7 @@ function install(session) {
       const answer = await net.fetch(file ? request.url : 'https://discord.com/app', { bypassCustomProtocolHandlers: true, credentials: 'omit' });
       return file ? answer : page(answer, (await gateway).port);
     }
-    if (url.hostname === 'cdn.discordapp.com') {
+    if (url.hostname === 'cdn.discordapp.com' || url.hostname === 'media.discordapp.net') {
       const picture = world.picture(url.pathname);
       if (picture) return new Response(picture, { headers: { 'content-type': 'image/svg+xml', 'access-control-allow-origin': '*' } });
       if (url.pathname.startsWith('/soundboard-sounds/')) return new Response(world.beep(), { headers: { 'content-type': 'audio/wav', 'access-control-allow-origin': '*' } });
@@ -94,6 +94,7 @@ class Connection {
     if (m.op !== 1) log('<-', text.slice(0, 200));
     if (m.op === 1) this.send({ op: 11 });
     if (m.op === 2) for (const [t, d] of world.start()) this.dispatch(t, d);
+    if (m.op === 3) world.presence?.(m.d);
     if (m.op === 4) for (const [t, d] of world.voice(m.d)) this.dispatch(t, d);
     if (m.op === 14 || m.op === 37) for (const [t, d] of world.members()) this.dispatch(t, d);
     if (m.op === 31) for (const [t, d] of world.sounds()) this.dispatch(t, d);

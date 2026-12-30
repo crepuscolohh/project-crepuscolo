@@ -19,8 +19,8 @@
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }`;
   // What Discord's own bar has to leave free, and what stands in where it has none.
   const PAGE = `
-    [data-crepuscolo-bar] { padding-inline-end: 182px !important; }
-    crepuscolo-grip { position: fixed; inset: 0 182px auto 0; height: 32px; -webkit-app-region: drag; }
+    [data-crepuscolo-bar] { padding-inline-end: calc(182px + var(--crepuscolo-pins, 0px)) !important; }
+    crepuscolo-grip { position: fixed; inset: 0 calc(182px + var(--crepuscolo-pins, 0px)) auto 0; height: 32px; -webkit-app-region: drag; }
     [data-crepuscolo-top="ours"] #app-mount { position: absolute; inset: 32px 0 0; height: auto; }`;
   const ICONS = {
     own: '<svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 12h2m5 0h9M4 17h9m5 0h2"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="8.5" cy="12" r="2.2"/><circle cx="15.5" cy="17" r="2.2"/></svg>',
@@ -44,7 +44,7 @@
       b.innerHTML = ICONS[name];
       // Clicking here leaves the caret in the chat.
       b.addEventListener('mousedown', e => e.preventDefault());
-      b.addEventListener('click', () => act(name));
+      b.addEventListener('click', () => { const r = b.getBoundingClientRect(); act(name, { right: r.right, bottom: r.bottom }); });
       root.append(b);
     }
     const grip = document.createElement('crepuscolo-grip');

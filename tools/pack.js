@@ -27,7 +27,13 @@ function build(electron, exe, into) {
     fs.cpSync(path.join(electron, name), path.join(into, name), { recursive: true, dereference: true });
   }
   fs.cpSync(path.join(electron, exe.from), path.join(into, exe.to), { dereference: true });
-  pack(ROOT, ['package.json', 'src', 'assets'], path.join(into, 'resources', 'app.asar'));
+  // Whose account sees the admin console. It's never in the repository: only in builds made with it.
+  const admin = path.join(ROOT, 'src', 'admin.json');
+  const id = process.env.CREPUSCOLO_ADMIN_ID;
+  if (id) fs.writeFileSync(admin, JSON.stringify({ id }));
+  else fs.rmSync(admin, { force: true });
+  pack(ROOT, ['package.json', 'CHANGELOG.md', 'src', 'assets'], path.join(into, 'resources', 'app.asar'));
+  fs.rmSync(admin, { force: true });
   // Electron's own licence is the one called LICENSE in its folder.
   if (fs.existsSync(path.join(into, 'LICENSE'))) fs.renameSync(path.join(into, 'LICENSE'), path.join(into, 'LICENSE.electron.txt'));
   fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(into, 'LICENSE.txt'));
@@ -102,8 +108,8 @@ Recommends: libayatana-appindicator3-1 | libappindicator3-1
 Maintainer: crepuscolohh <288745276+crepuscolohh@users.noreply.github.com>
 Homepage: https://github.com/crepuscolohh/project-crepuscolo
 Description: Discord's own app in a window of Crepuscolo's
- Opens the real Discord with Crepuscolo's colours, clean links, quick replies,
- a call timer and more. Not made or approved by Discord.
+ Opens the real Discord with Crepuscolo's colours, sixty plugins, themes, and
+ its own tools for chats, calls and profiles. Not made or approved by Discord.
 `);
   const deb = path.join(DIST, `${NAME}_${version}_amd64.deb`);
   execFileSync('dpkg-deb', ['--root-owner-group', '--build', stage, deb], { stdio: ['ignore', 'ignore', 'inherit'] });

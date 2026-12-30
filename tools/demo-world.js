@@ -139,6 +139,8 @@ function answer(method, path, sent) {
 
 const FACES = Object.fromEntries([ME, ...PEOPLE].map(p => [p.id, p]));
 function picture(path) {
+  // What people attach: always the same view of a lamp at sea.
+  if (/^\/attachments\/.*\.(png|jpe?g|webp)$/.test(path)) return '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#2a1a3a"/><circle cx="290" cy="90" r="42" fill="#ff9a5a"/><rect y="200" width="400" height="100" fill="#0f2a44"/><path d="M90 200l12-110h26l12 110z" fill="#f4e9e2"/></svg>';
   const m = /^\/(avatars|icons)\/(\d+)\/([0-9a-f]{6})(face|icon)/.exec(path);
   if (!m) return null;
   const letter = (m[1] === 'avatars' ? FACES[m[2]]?.global_name : GUILDS.find(g => g.id === m[2])?.properties.name)?.[0] ?? '?';

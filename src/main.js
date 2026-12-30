@@ -15,11 +15,16 @@ const theme = require('./theme');
 const { Tray } = require('./tray');
 const { watchRequests } = require('./requests');
 const autostart = require('./autostart');
+const { bundle } = require('./mod');
+const { Themes } = require('./themes');
+const { Games } = require('./games');
+const { Talk } = require('./talk');
+const { answers } = require('./ask');
 
 const ICON = path.join(__dirname, '..', 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 const PAGE = path.join(__dirname, 'page');
 // In this order, before anything of Discord's.
-const PAGE_SCRIPTS = ['strings.js', 'clean.js', 'snippets.js', 'mixer.js', 'panel.js', 'bar.js', 'start.js'];
+const PAGE_SCRIPTS = ['strings.js', 'mixer.js', 'bar.js', 'start.js'];
 const BACKGROUND = '#100b0c';
 
 app.setName('Crepuscolo');
@@ -40,10 +45,18 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 own.declare();
 
+const settings = new Settings(path.join(app.getPath('userData'), 'crepuscolo.json'));
+
+// The round mark that scrolls the page when the wheel is pressed: Windows has it by itself.
+if (settings.get('autoscroll')) app.commandLine.appendSwitch('enable-blink-features', 'MiddleClickAutoscroll');
+
 let win = null;
 let tray = null;
-let settings = null;
 let place = null;
+let themes = null;
+let games = null;
+let talk = null;
+let ask = null;
 let quitting = false;
 
 if (!app.requestSingleInstanceLock()) {
@@ -58,8 +71,11 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 function start() {
-  settings = new Settings(path.join(app.getPath('userData'), 'crepuscolo.json'));
   place = new Place(path.join(app.getPath('userData'), 'window.json'));
+  themes = new Themes(path.join(app.getPath('userData'), 'theme.css'));
+  games = new Games(said => tell('game', said));
+  talk = new Talk(globalShortcut, on => tell('talk', on));
+  ask = answers({ window: () => win, themes, talk, settings, tell });
   Menu.setApplicationMenu(null);
 
   const s = session.defaultSession;
@@ -67,14 +83,17 @@ function start() {
   permissions(s);
   allowScreenShare(s, () => win);
   watchRequests(s, {
-    typingHidden: () => settings.get('hideTyping'),
+    typingHidden: channel => { const p = settings.plugin('SilentTyping'); return p !== null && !p.ignoreChannels.split(/[\s,]+/).includes(channel); },
     playIn: () => (settings.get('soundsInVoice') ? win : null),
+    themed: () => settings.get('themeName') !== '' || settings.get('quickCss') !== '',
   });
   for (const file of PAGE_SCRIPTS) s.registerPreloadScript({ type: 'frame', id: file, filePath: path.join(PAGE, file) });
 
   // `npm run demo`: Discord's app on made-up servers, for trying Crepuscolo without an account.
   if (!app.isPackaged && process.env.CREPUSCOLO_DEMO) require('../tools/demo').install(s);
 
+  if (settings.get('games')) games.start();
+  if (settings.get('talkKey')) talk.use(settings.get('talkKey'));
   tray = new Tray({ icon: ICON, show, toggle, key, panel: openPanel, quit: () => app.quit() });
   open();
 }
@@ -111,6 +130,7 @@ function open() {
   win.on('closed', () => { win = null; app.quit(); });
   for (const e of ['maximize', 'unmaximize']) win.on(e, () => page.send('maximized', win.isMaximized()));
   win.on('focus', () => win.flashFrame(false));
+  win.on('leave-full-screen', () => win.setAlwaysOnTop(ask.onTop()));
 
   win.on('page-title-updated', (e, title) => {
     e.preventDefault();
@@ -126,7 +146,7 @@ function open() {
     child.setMenu(null);
     guard(child.webContents);
     // Discord writes these windows itself, so the colours have to be brought in.
-    if (settings.get('theme')) child.webContents.insertCSS(theme.css()).catch(() => {});
+    for (const css of Object.values(dress())) if (css) child.webContents.insertCSS(css).catch(() => {});
   });
 
   // No connection: say so, and try again by itself.
@@ -208,11 +228,29 @@ function heard(event) {
 
 const extras = fs.readFileSync(path.join(PAGE, 'extras.css'), 'utf8');
 
+/** Everything that gives the page its colours, in the order it's laid on. */
+function dress() {
+  const gradient = settings.get('gradient');
+  return {
+    base: settings.get('theme') ? theme.css() : '',
+    gradient: gradient >= 0 ? theme.gradient(gradient) : '',
+    theme: settings.get('themeName') ? themes.css() : '',
+    own: settings.get('quickCss'),
+  };
+}
+const redress = () => { win?.webContents.send('dress', dress()); };
+const tell = (name, data) => { win?.webContents.send('tell', name, data); };
+
 ipcMain.on('start', event => {
   event.returnValue = heard(event)
-    ? { settings: settings.values, theme: theme.css(), extras, maximized: win.isMaximized(), version: app.getVersion(), autostart: autostart.possible() }
+    ? {
+      settings: settings.values, dress: dress(), extras, mod: bundle(), maximized: win.isMaximized(), version: app.getVersion(), platform: process.platform,
+      facts: { autostart: autostart.possible(), gradients: theme.GRADIENTS, admin: ask.admin, versions: { electron: process.versions.electron, chrome: process.versions.chrome }, x11: process.platform !== 'linux' || process.env.XDG_SESSION_TYPE !== 'wayland' },
+    }
     : null;
 });
+
+ipcMain.handle('ask', (event, name, data) => (heard(event) && Object.hasOwn(ask.can, name) ? ask.can[name](data) : null));
 
 ipcMain.on('window', (event, what) => {
   if (!heard(event)) return;
@@ -228,6 +266,8 @@ ipcMain.handle('settings', (event, change) => {
   try {
     const now = settings.set(change);
     if (now.autostart !== before.autostart) autostart.set(now.autostart);
+    if (now.games !== before.games) now.games ? games.start() : games.stop();
+    if (['theme', 'gradient', 'themeName', 'quickCss'].some(key => now[key] !== before[key])) redress();
     return now;
   } catch (e) {
     dialog.showErrorBox('Crepuscolo', `${e.message}`);

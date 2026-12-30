@@ -1,0 +1,31 @@
+/* One of the gradients behind everything, and Discord's surfaces laid on it as veils. */
+:root { --crepuscolo-gradient: /*gradient*/; }
+
+:is(.theme-dark, .theme-darker, .theme-midnight):not(.high-contrast-mode) { --crepuscolo-veil: 12 6 8; }
+.theme-light:not(.high-contrast-mode) { --crepuscolo-veil: 255 255 255; }
+
+#app-mount { background: var(--crepuscolo-gradient) fixed !important; }
+
+:is(.theme-dark, .theme-light, .theme-darker, .theme-midnight):not(.high-contrast-mode) {
+  --background-base-lowest: rgb(var(--crepuscolo-veil) / .34) !important;
+  --background-base-lower: rgb(var(--crepuscolo-veil) / .62) !important;
+  --background-base-low: rgb(var(--crepuscolo-veil) / .58) !important;
+  --chat-background-default: rgb(var(--crepuscolo-veil) / .34) !important;
+  --app-frame-border: transparent !important;
+}
+/* Names in the lists sit straight on the colours: they need more light than on a plain dark. */
+:is(.theme-dark, .theme-darker, .theme-midnight):not(.high-contrast-mode) :is([class*="sidebar_"], [class*="membersWrap_"], [class*="membersGroup_"]) {
+  --channels-default: rgb(255 255 255 / .82) !important; --text-muted: rgb(255 255 255 / .74) !important; --text-subtle: rgb(255 255 255 / .82) !important;
+  --interactive-text-default: rgb(255 255 255 / .84) !important; --interactive-muted: rgb(255 255 255 / .56) !important; --channel-icon: rgb(255 255 255 / .74) !important;
+}
+
+/* What was laid on the same colour again would be twice as dark. */
+[class^="app_"], [class*=" app_"], [class*="layers_"], [class*="baseLayer_"], [class^="bg_"],
+[class*="base_"] > [class*="content_"], [class*="page_"] :is([class*="chat_"], [class*="chatContent_"], [class*="content_"], [class*="membersWrap_"], [class*="members_"], [class*="members_"] > div, [class*="subtitleContainer_"], section[class*="title_"], main),
+[class*="sidebar_"] :is([class*="sidebarList_"], [class*="sidebarList_"] > nav, [class*="guilds_"], [class*="privateChannels_"], [class*="scroller_"], [class*="tree_"]) {
+  background-color: transparent !important;
+}
+[class*="base_"] > [class*="content_"] > [class*="page_"] { background: rgb(var(--crepuscolo-veil) / .62) !important; }
+[class^="panels_"], [class*=" panels_"] { background: rgb(var(--crepuscolo-veil) / .45) !important; }
+/* Discord fades its edges into one plain colour, which here isn't there: a dark smudge. */
+section[class*="title_"] [class*="children_"]::after, [class*="chatGradient_"], form[class*="formWithLoadedChatInput_"]::before { background: none !important; }

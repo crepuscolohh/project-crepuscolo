@@ -67,7 +67,7 @@ test('a quick reply needs its own word', () => {
 });
 
 test('settings keep only what makes sense', () => {
-  assert.deepEqual(valid({ theme: 'yes', hideTyping: true, other: 1, __proto__: { theme: false } }), { hideTyping: true });
+  assert.deepEqual(valid({ theme: 'yes', startHidden: true, other: 1, __proto__: { theme: false } }), { startHidden: true });
   assert.deepEqual(valid({ snippets: [{ name: 'A', text: 'x' }, { name: 'a', text: 'y' }, { name: 'b c', text: 'x' }, { name: 'd', text: '' }, null, 3] }), { snippets: [{ name: 'a', text: 'y' }] });
   assert.deepEqual(valid(null), {});
 });
@@ -76,11 +76,11 @@ test('settings survive a restart, and a damaged file', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crepuscolo-'));
   t.after(() => fs.rmSync(dir, { recursive: true }));
   const file = path.join(dir, 'deep', 'crepuscolo.json');
-  new Settings(file).set({ hideTyping: true });
-  assert.equal(new Settings(file).get('hideTyping'), true);
-  fs.writeFileSync(file, '{"hideTyping": tr');
+  new Settings(file).set({ startHidden: true });
+  assert.equal(new Settings(file).get('startHidden'), true);
+  fs.writeFileSync(file, '{"startHidden": tr');
   assert.deepEqual(new Settings(file).values, { ...DEFAULTS });
-  assert.equal(fs.readFileSync(`${file}.broken`, 'utf8'), '{"hideTyping": tr');
+  assert.equal(fs.readFileSync(`${file}.broken`, 'utf8'), '{"startHidden": tr');
 });
 
 test('every word is there in both languages', () => {

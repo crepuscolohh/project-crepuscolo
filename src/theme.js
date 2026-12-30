@@ -57,4 +57,20 @@ function css() {
   return `${dark}{${lines.join('')}}\n${fs.readFileSync(path.join(__dirname, 'page', 'theme.css'), 'utf8')}`;
 }
 
-module.exports = { css, grey, red };
+// The gradients of Discord's own picker, laid on by Crepuscolo: [name, for light themes, angle, colour and place…].
+const GRADIENTS = [
+  ['Mint Apple', true, 180, '#56b69f 6.15%, #63bc61 48.7%, #9eca67 93.07%'], ['Citrus Sherbert', true, 180, '#f3b336 31.1%, #ee8558 67.09%'],
+  ['Retro Raincloud', true, 148, '#3a7ca1 5.64%, #7f7eb9 26.38%, #7f7eb9 49.92%, #3a7ca1 73.12%'], ['Hanami', true, 38, '#efaab3 3.56%, #efd696 35.49%, #a6daa2 68.78%'],
+  ['Sunrise', true, 154, '#9f4175 8.62%, #c49064 48.07%, #a6953d 76.04%'], ['Cotton Candy', true, 180, '#f4abb8 8.5%, #b1c2fc 94.28%'],
+  ['LoFi Vibes', true, 179, '#a4c0f7 7.08%, #a9e4e8 34.94%, #b0e2b8 65.12%, #cfdfa2 96.23%'], ['Desert Khaki', true, 38, '#e7dbd0 12.92%, #dfd0b2 32.92%, #e0d6a3 52.11%'],
+  ['Sunset', false, 141, '#48288c 27.57%, #db7f4b 71.25%'], ['Chroma Glow', false, 128, '#0eb5bf 3.94%, #4c0ce0 26.1%, #a308a7 39.82%, #9a53ff 56.89%, #218be0 76.45%'],
+  ['Forest', false, 162, '#142215 11.2%, #2d4d39 29.93%, #454c32 48.64%, #5a7c58 67.85%, #a98e4b 83.54%'], ['Crimson Moon', false, 64, '#950909 16.17%, #000000 72%'],
+  ['Midnight Blurple', false, 48, '#5348ca 11.21%, #140730 61.92%'], ['Mars', false, 170, '#895240 14.61%, #8f4343 74.62%'], ['Dusk', false, 180, '#665069 12.84%, #91a3d1 85.99%'],
+  ['Under the Sea', false, 179, '#647962 1.91%, #588575 48.99%, #6a8482 96.35%'], ['Memory Lane', true, 180, '#7289da 4%, #4e5d94 96%'],
+  ['Retro Storm', false, 148, '#3a7ca1 5.64%, #58579a 26.38%, #58579a 49.92%, #3a7ca1 73.12%'], ['Neon Nights', false, 180, '#01a89e 0%, #7d60ba 50%, #b43898 100%'],
+  ['Sepia', false, 69, '#857664 14.14%, #5b4421 60.35%'], ['Strawberry Lemonade', false, 161, '#af1a6c 18.79%, #c26b20 49.76%, #e7a525 80.72%'],
+  ['Aurora', false, 239, '#062053 10.39%, #191fbb 26.87%, #13929a 48.31%, #218573 64.98%, #051a81 92.5%'], ['Blurple Twilight', false, 47, '#2c3fe7 11.18%, #261d83 64.54%'],
+  ['Hexagon', false, 135, '#4645ff 0%, #af01f3 33.33%, #ff6698 66.67%, #f89a03 100%'],
+].map(([name, light, angle, stops]) => ({ name, light, css: `linear-gradient(${angle}deg, ${stops})` }));
+
+module.exports = { css, grey, red, GRADIENTS, gradient: i => GRADIENTS[i] ? fs.readFileSync(path.join(__dirname, 'page', 'gradient.css'), 'utf8').replace('/*gradient*/', GRADIENTS[i].css) : '' };

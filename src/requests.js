@@ -4,7 +4,7 @@
 const { ipcMain, net } = require('electron');
 const crypto = require('node:crypto');
 
-const TYPING = /^https:\/\/(?:\w+\.)?discord\.com\/api\/v\d+\/channels\/\d+\/typing$/;
+const TYPING = /^https:\/\/(?:\w+\.)?discord\.com\/api\/v\d+\/channels\/(\d+)\/typing$/;
 const SOUND = /^https:\/\/(?:\w+\.)?discord\.com\/api\/v\d+\/channels\/\d+\/send-soundboard-sound$/;
 
 const WAIT = 4000;
@@ -21,14 +21,16 @@ function soundOf(uploadData) {
 }
 
 /**
- * `typingHidden()`: whether others should not see "is typing…".
+ * `typingHidden(channel)`: whether others should not see "is typing…" there.
+ * `themed()`: whether somebody's theme is on, which may bring pictures and letters from anywhere.
  * `playIn()`: the window whose voice soundboard sounds go out with, or null.
  */
-function watchRequests(session, { typingHidden, playIn }) {
+function watchRequests(session, { typingHidden, playIn, themed }) {
   const urls = ['https://*.discord.com/api/*/typing', 'https://*.discord.com/api/*/send-soundboard-sound'];
   session.webRequest.onBeforeRequest({ urls }, (request, answer) => {
     if (request.method !== 'POST') return answer({});
-    if (TYPING.test(request.url)) return answer({ cancel: typingHidden() });
+    const typing = TYPING.exec(request.url);
+    if (typing) return answer({ cancel: typingHidden(typing[1]) });
     const page = SOUND.test(request.url) ? playIn()?.webContents : null;
     const id = page && request.webContentsId === page.id ? soundOf(request.uploadData ?? []) : null;
     if (id === null) return answer({});
@@ -36,7 +38,15 @@ function watchRequests(session, { typingHidden, playIn }) {
     // twice. When it can't be (muted, not in a call), Discord's way goes ahead.
     playInVoice(page, id).then(played => answer({ cancel: played }), () => answer({}));
   });
+  session.webRequest.onHeadersReceived({ urls: ['https://discord.com/*'], types: ['mainFrame'] }, ({ responseHeaders }, answer) => {
+    if (!themed()) return answer({});
+    for (const name of Object.keys(responseHeaders)) if (/^content-security-policy$/i.test(name)) responseHeaders[name] = responseHeaders[name].map(wider);
+    answer({ responseHeaders });
+  });
 }
+
+/** Discord's page may also show pictures and use letters from any https address. Scripts stay as they were. */
+const wider = policy => policy.replace(/(^|;)(\s*)(img-src|font-src|style-src)\b/g, '$1$2$3 https:');
 
 const sounds = new Map();
 
@@ -68,4 +78,4 @@ async function playInVoice(page, id) {
   return ask(page, { bytes: await fetchSound(id) });
 }
 
-module.exports = { watchRequests, soundOf };
+module.exports = { watchRequests, soundOf, wider };
