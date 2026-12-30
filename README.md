@@ -72,7 +72,7 @@ Everything is under the sliders button in the title bar. A star keeps a tool in 
 
 - Sharing the screen on Linux carries no computer sound: Chromium can't do it there.
 - Better stream quality never goes over what Discord gives your account.
-- On Wayland, the system may not let push-to-talk see its key while another window is in front.
+- On Wayland, the system may not let push-to-talk and the keys for calls see their key while another window is in front.
 - Discord changes its app often. When it does, a plugin may stop working until Crepuscolo catches up; the others, and Discord itself, go on.
 
 ### The 150 plugins
