@@ -285,7 +285,6 @@ npm test
 npm run pack     # packages in dist/, for the system you're on (on Windows it needs NSIS)
 ```
 
-With `CREPUSCOLO_ADMIN_ID` set to an account's ID, `npm run pack` makes a build where that account also has the admin console.
 
 | | |
 |---|---|
