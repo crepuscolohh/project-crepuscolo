@@ -5,7 +5,7 @@
 # Crepuscolo Desktop
 
 **The real Discord, after sunset. For Linux and Windows.**<br>
-Discord's own app in a window of Crepuscolo's, with 150 plugins, themes and tools Discord doesn't have.
+Discord's own app in a window of Crepuscolo's, with 151 plugins, themes and tools Discord doesn't have.
 
 [![Release](https://img.shields.io/github/v/release/crepuscolohh/project-crepuscolo?label=release&color=cc2f3d)](https://github.com/crepuscolohh/project-crepuscolo/releases/latest)
 [![Build](https://github.com/crepuscolohh/project-crepuscolo/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/crepuscolohh/project-crepuscolo/actions/workflows/build.yml)
@@ -30,7 +30,7 @@ Discord's own app in a window of Crepuscolo's, with 150 plugins, themes and tool
 | --- | --- | --- |
 | What it is | Discord's own app, dyed and extended | A client of its own, written in Rust |
 | Runs on | Electron: Chromium is inside | One native program |
-| Features | All that Discord's web app has, and 150 plugins | Its own version of Discord's features, and 60 plugins |
+| Features | All that Discord's web app has, and 151 plugins | Its own version of Discord's features, and 60 plugins |
 | Download | About 100 MB | About 20 MB |
 
 They're separate programs, each with its own settings and login. You can have both.
@@ -58,11 +58,11 @@ It doesn't update itself: install the new version over the old one. Your setting
 
 Everything is under the sliders button in the title bar. A star keeps a tool in the bar.
 
-- **150 plugins**, each with its own switch and settings, and a search among them: [the whole list](#the-150-plugins).
+- **151 plugins**, each with its own switch and settings, and a search among them: [the whole list](#the-151-plugins).
 - **Looks**: Crepuscolo's red, Discord's own themes, 24 gradients, themes made for BetterDiscord or Vencord (from a file or a link), your own CSS, letters that move as you type, chat only (F9).
 - **Chats**: saved messages, quick replies, a chat saved to a file, the screen in the message box, silent messages, a moment to take a message back before it leaves, words to find on the page.
 - **Calls**: volumes up to 200%, your microphone's too, noise and echo switches, hearing yourself, a log of who came and went, a push-to-talk key that works over other windows.
-- **Sounds in your voice**: soundboard sounds go out with your microphone, so people who turned their soundboard down hear them too. Off until you turn it on.
+- **A soundboard everyone hears**: soundboard sounds go out with your microphone, as loud as you choose, so people who turned their soundboard down hear them too. Off until you turn it on, in the plugins under Voice.
 - **Presence**: your own “Playing…” with pictures and buttons, and what your games say you're playing.
 - **Accounts**: more of them to switch between, and logging in to yours with a token.
 - **For the curious**: a log of the requests to Discord, memory and processor, Spotify above your name, a warning when you do what Discord takes for spam.
@@ -75,7 +75,7 @@ Everything is under the sliders button in the title bar. A star keeps a tool in 
 - On Wayland, the system may not let push-to-talk and the keys for calls see their key while another window is in front.
 - Discord changes its app often. When it does, a plugin may stop working until Crepuscolo catches up; the others, and Discord itself, go on.
 
-### The 150 plugins
+### The 151 plugins
 
 ● is on from the start. The others wait for you to turn them on, under Tools → Plugins.
 
@@ -163,6 +163,7 @@ Everything is under the sliders button in the title bar. A star keeps a tool in 
 | Mute when away | After some minutes without mouse or keyboard, in a call. |
 | Stream quality ● | The quality your streams start with, as far as your account allows, and what is really going out. |
 | Quick audio ● | Volumes, noise suppression, echo and push to talk in one panel, from the tools. |
+| Soundboard everyone hears | Soundboard sounds go out with your microphone, and loud, so people who turned their soundboard down hear them too. While you’re muted they go the usual way. |
 | Join quietly | You join calls with the microphone off, and turn it on when you like. |
 | Voice channels with two clicks | A voice channel is joined with a double click: no more calls by mistake. |
 | Cough button | While you hold a key the microphone is off. Let it go and you are back. |

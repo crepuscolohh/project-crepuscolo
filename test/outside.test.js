@@ -92,12 +92,25 @@ test('push to talk: held or tapped', () => {
   assert.equal(talk.talking, false);
 });
 
+test('sounds in your voice, a setting until 0.3, stay as they were', () => {
+  for (const was of [true, false]) {
+    const file = path.join(folder(), 'crepuscolo.json');
+    fs.writeFileSync(file, JSON.stringify({ soundsInVoice: was, plugins: { CallTimer: { on: false } } }));
+    const s = new Settings(file);
+    assert.equal(s.plugin('SoundsInVoice') !== null, was);
+    assert.equal(s.plugin('CallTimer'), null);
+    // Changed since: what it was doesn't come back.
+    s.set({ plugins: { SoundsInVoice: { on: !was } } });
+    assert.equal(new Settings(file).plugin('SoundsInVoice') !== null, !was);
+  }
+});
+
 test('settings of 0.1 move to the plugins', () => {
   const file = path.join(folder(), 'crepuscolo.json');
   fs.writeFileSync(file, JSON.stringify({ theme: false, cleanLinks: false, hideTyping: true, callTimer: true, soundsInVoice: true, snippets: [] }));
   const s = new Settings(file);
   assert.equal(s.get('theme'), false);
-  assert.equal(s.get('soundsInVoice'), true);
+  assert.ok(s.plugin('SoundsInVoice'));
   assert.equal(s.plugin('ClearURLs'), null);
   assert.ok(s.plugin('SilentTyping') && s.plugin('CallTimer') && s.plugin('MessageLogger'));
   assert.equal(s.get('snippets').length, 4);

@@ -201,8 +201,13 @@
 
   // Calls.
   function voice(page, again) {
+    const loud = share.PLUGINS.find(x => x.id === 'SoundsInVoice'), on = plugin('SoundsInVoice');
+    const sounds = [
+      ui.toggle(share.say(loud.name), share.say(loud.about), on !== null, v => { share.setPlugin('SoundsInVoice', { on: v }); again(); }),
+      on && ui.field(two('How loud the sounds are', 'Quanto sono forti i suoni'), share.say(loud.settings[0].about), ui.slider(on.strength, { max: 600, label: share.say(loud.settings[0].name) }, ui.later(v => share.setPlugin('SoundsInVoice', { strength: Math.max(10, Math.round(v)) }), 120))),
+    ];
     put(page, 
-      setting('soundsInVoice', two('Play sounds in my voice', 'Suoni nella mia voce'), two('Soundboard sounds go out with your microphone, so people who turned their soundboard down hear them too. While you’re muted they go the usual way.', 'I suoni della soundboard escono dal tuo microfono, così li sente anche chi ha abbassato la soundboard. Se sei mutato passano dalla via normale.')),
+      ...sounds,
       ui.field(two('How loud you are', 'Quanto ti sentono forte'), two('Up to twice as loud as your microphone.', 'Fino al doppio del tuo microfono.'), ui.slider(share.get('micVolume'), { max: 200, label: two('Microphone volume', 'Volume del microfono') }, ui.later(v => share.set({ micVolume: Math.round(v) }), 120))),
       share.talkRow(again),
       node('p', { textContent: two('For the key to work, Discord has to be set to push to talk: the switch is in Tools, under “Audio and stream”.', 'Perché il tasto funzioni, Discord deve essere in «premi per parlare»: l’interruttore è negli Strumenti, in «Audio e diretta».') }));

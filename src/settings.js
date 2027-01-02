@@ -51,7 +51,6 @@ const SETTINGS = {
   themeName: ['', v => text(v, 300)],
   quickCss: ['', v => text(v, 200000)],
   typing: [TYPING, v => object(v) ? { ...TYPING, ...known({ move: whole(v.move, 0, 6), colour: whole(v.colour, 0, 3), flow: whole(v.flow, 0, 2), a: colour(v.a), b: colour(v.b) }) } : undefined],
-  soundsInVoice: [false, yes],
   micVolume: [100, v => whole(v, 0, 200)],
   snippets: [START_SNIPPETS, v => Array.isArray(v) ? [...new Map(v.map(snippet).filter(Boolean).map(s => [s.name, s])).values()].slice(0, 100) : undefined],
   closeToTray: [true, yes],
@@ -89,9 +88,14 @@ function valid(value) {
   return out;
 }
 
-/** Settings of version 0.1, when four of today's plugins were switches of their own. */
+/** Settings of earlier versions, when some of today's plugins were switches of their own: four in 0.1, the soundboard until 0.3. */
 function moved(saved) {
-  if (!object(saved) || object(saved.plugins)) return saved;
+  if (!object(saved)) return saved;
+  const now = object(saved.plugins) ? saved : first(saved);
+  if (typeof saved.soundsInVoice !== 'boolean' || object(now.plugins.SoundsInVoice)) return now;
+  return { ...now, plugins: { ...now.plugins, SoundsInVoice: { on: saved.soundsInVoice } } };
+}
+function first(saved) {
   const was = (key, plugin) => typeof saved[key] === 'boolean' ? { [plugin]: { on: saved[key] } } : {};
   return { ...saved, ...(saved.snippets?.length === 0 && { snippets: START_SNIPPETS }),
     plugins: { ...was('cleanLinks', 'ClearURLs'), ...was('hideTyping', 'SilentTyping'), ...was('callTimer', 'CallTimer') } };

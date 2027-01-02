@@ -88,7 +88,7 @@ function start() {
   allowScreenShare(s, () => win);
   watchRequests(s, {
     typingHidden: channel => { const p = settings.plugin('SilentTyping'); return p !== null && !p.ignoreChannels.split(/[\s,]+/).includes(channel); },
-    playIn: () => (settings.get('soundsInVoice') ? win : null),
+    playIn: () => (settings.plugin('SoundsInVoice') ? win : null),
     themed: () => settings.get('themeName') !== '' || settings.get('quickCss') !== '',
   });
   for (const file of PAGE_SCRIPTS) s.registerPreloadScript({ type: 'frame', id: file, filePath: path.join(PAGE, file) });

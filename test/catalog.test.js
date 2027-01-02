@@ -15,11 +15,16 @@ const NATIVE = `MessageLogger ClearURLs MessageSelect SilentTyping NoReplyMentio
   BlurNSFW BetterFolders ReadAllNotifications ShowHiddenChannels ServerInfo MemberCount RelationshipNotifier RoleColorEverywhere ShowMeYourName CreationDate
   CustomRPC QuickSnippets ChatExporter QuickScreenshot FocusMode StreamQualityBoost QuickAudioControls UserNotes AntiSpamFilter TextTransformer`.split(/\s+/);
 
-test('all of the native sixty are here, then this one\'s own ninety', () => {
+test('all of the native sixty are here, then this one\'s own ninety-one', () => {
   assert.equal(NATIVE.length, 60);
   assert.deepEqual(PLUGINS.slice(0, 60).map(p => p.id), NATIVE);
-  assert.equal(PLUGINS.length, 150);
-  for (const what of [p => p.id, p => p.name.en, p => p.name.it]) assert.equal(new Set(PLUGINS.map(what)).size, 150);
+  assert.equal(PLUGINS.length, 151);
+  for (const what of [p => p.id, p => p.name.en, p => p.name.it]) assert.equal(new Set(PLUGINS.map(what)).size, 151);
+});
+
+test('what you look for is in the list', () => {
+  const find = word => PLUGINS.filter(p => [p.name, p.about].some(w => `${w.en} ${w.it}`.toLowerCase().includes(word))).map(p => p.id);
+  assert.ok(find('soundboard').includes('SoundsInVoice'));
 });
 
 test('the README lists them all, as they are now', () => {
@@ -56,5 +61,5 @@ test('saved plugins are checked', () => {
   assert.equal(p.TextTransformer.mode, 'mocking');
   assert.equal(p.Nope, undefined);
   assert.equal(p.FocusMode.on, true);
-  assert.equal(Object.keys(plugins(null)).length, 150);
+  assert.equal(Object.keys(plugins(null)).length, 151);
 });

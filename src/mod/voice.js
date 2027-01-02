@@ -3,6 +3,7 @@
   'use strict';
 
   const { text, node, plugin, two, app } = share;
+  const fn = (v, name) => typeof v?.[name] === 'function';
   const states = () => share.store('VoiceStateStore');
   /** The voice channel this window is in. */
   const calling = () => app.stores.SelectedChannelStore?.getVoiceChannelId() ?? null;
@@ -178,6 +179,48 @@
   share.whenApp(() => { const e = engine(); e?.on?.('connection', hookConnection); e?.eachConnection?.(hookConnection); });
   // The sliders beside people and in the menus go to 200.
   share.live(() => share.volume?.(share.get('micVolume') / 100));
+
+  // Soundboard sounds in your voice (src/page/mixer.js). Discord tells the others whose voice
+  // is whose when it hears you talk, and it hears the microphone only. Without a word from
+  // here, a sound played before you have said anything would reach nobody.
+  share.live(() => { const p = plugin('SoundsInVoice'); if (p) share.sounds?.strength(p.strength / 100); });
+  let held = null;
+  let resting = null;
+  function talk() {
+    clearTimeout(resting);
+    const mic = [...(engine()?.connections ?? [])].find(c => c.context === 'default')?.input?.audio;
+    if (held?.mic === mic || !fn(mic, 'setSpeaking')) return false;
+    rest();
+    const mine = held = { mic, wanted: mic.speaking === true };
+    const { setSpeaking, setPTTActive } = mic;
+    mic.setSpeaking = on => {
+      mine.wanted = on;
+      if (mic.mute) share.sounds.hush();
+      setSpeaking.call(mic, on || !mic.mute);
+    };
+    if (setPTTActive) mic.setPTTActive = on => { if (on) mine.wanted = true; setPTTActive.call(mic, on); };
+    mic.setSpeaking(mine.wanted);
+    return !mine.wanted;
+  }
+  /** Discord's own word again. */
+  function rest() {
+    if (held === null) return;
+    const { mic, wanted } = held;
+    held = null;
+    delete mic.setSpeaking;
+    delete mic.setPTTActive;
+    mic.setSpeaking(wanted);
+  }
+  let warned = false;
+  share.whenApp(() => share.sounds?.listen(what => {
+    if (what === 'on') { warned = false; return share.quiet(talk) === true; }
+    if (what === 'off') { clearTimeout(resting); resting = setTimeout(() => share.quiet(rest), 200); }
+    if (what === 'muted' && !warned) {
+      warned = true;
+      share.toast(two('You’re muted, so that sound went the usual way: who turned their soundboard down didn’t hear it.', 'Sei mutato, quindi quel suono è passato dalla via normale: chi ha abbassato la soundboard non l’ha sentito.'));
+    }
+    return false;
+  }));
 
   // Streams. Each quality is asked for only if Discord gives it to this account.
   const WANTED = { '1080p60': [1080, 60], '1440p60': [1440, 60], source60: [0, 60], '720p30': [720, 30] };

@@ -241,6 +241,8 @@
     plugin('AppSoundVolume', 'chat', false, 'Volume of Discord’s sounds', 'Volume dei suoni di Discord', 'Notifications, joins and leaves softer than voices. Voices stay as they are.', 'Notifiche, entrate e uscite più basse delle voci. Le voci restano come sono.',
       number('volume', 50, 0, 100, 'Volume, in percent', 'Volume, in percentuale')),
     // Calls.
+    plugin('SoundsInVoice', 'voice', false, 'Soundboard everyone hears', 'Soundboard che sentono tutti', 'Soundboard sounds go out with your microphone, and loud, so people who turned their soundboard down hear them too. While you’re muted they go the usual way.', 'I suoni della soundboard escono dal tuo microfono, e forti, così li sente anche chi ha abbassato la soundboard. Se sei mutato passano dalla via normale.',
+      number('strength', 400, 10, 600, 'How loud, in %', 'Quanto forte, in %', '100 is as they were recorded. Above that weak sounds come up most, and none of them crackles.', '100 è come sono registrati. Sopra, salgono soprattutto quelli deboli, e nessuno gracchia.')),
     plugin('JoinMuted', 'voice', false, 'Join quietly', 'Entra in silenzio', 'You join calls with the microphone off, and turn it on when you like.', 'Entri nelle chiamate col microfono spento, e lo accendi quando vuoi.',
       choice('what', 'mute', [['mute', 'Microphone off', 'Microfono spento'], ['deafen', 'Microphone and sound off', 'Microfono e audio spenti']], 'Start with', 'Parti con')),
     plugin('DoubleClickJoin', 'voice', false, 'Voice channels with two clicks', 'Vocali con due clic', 'A voice channel is joined with a double click: no more calls by mistake.', 'In un canale vocale si entra col doppio clic: niente più chiamate per sbaglio.'),

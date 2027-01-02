@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1
+
+- The soundboard that goes out with your microphone is a plugin now, “Soundboard everyone hears”, in the list and in its search. It was only in the Voice page.
+- Those sounds are heard even if you haven't said anything in the call yet, and with push to talk let go. Before, Discord wasn't told whose they were.
+- They go out louder, and you choose how much, up to six times. Weak ones come up most, and strong ones don't crackle.
+- Muting yourself stops them at once. If you're muted when you play one, it tells you it went the usual way.
+
+It was heard in a real call too, not only with the made-up voice server of the tests.
+
 ## 0.3.0
 
 Ninety more plugins: 150 in all. The new ones are off until you turn them on, except going back and forward between chats, the warning on risky files and the one on links that aren't what they say.

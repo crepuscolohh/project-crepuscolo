@@ -1,7 +1,7 @@
 {
   "name": "crepuscolo-desktop",
   "productName": "Crepuscolo Desktop",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Discord's own app in a window of Crepuscolo's",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",

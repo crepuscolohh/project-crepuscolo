@@ -419,6 +419,7 @@
     share.platform = bridge.platform;
     share.facts = bridge.facts;
     share.volume = bridge.volume;
+    share.sounds = bridge.sounds;
     for (const w of watchers) quiet(w);
     let colour;
     share.live(() => { const now = share.plugin('AccentColour')?.colour; if (now === colour) return; colour = now; for (const [key, css] of [...written]) share.style(key, css); for (const one of inside) { const e = one[0].deref(); if (e) e.textContent = share.dye(one[1]); else inside.delete(one); } });

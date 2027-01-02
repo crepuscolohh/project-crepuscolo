@@ -54,6 +54,7 @@
       set: change => ipcRenderer.invoke('settings', change),
       ask: (name, data) => ipcRenderer.invoke('ask', name, data),
       volume: mixer.volume,
+      sounds: { strength: mixer.strength, hush: mixer.hush, listen: mixer.listen },
     };
     mod = contextBridge.executeInMainWorld({ func: (0, eval)(begun.mod), args: [bridge] });
     ipcRenderer.on('tell', (_, name, data) => mod.heard(name, data));
